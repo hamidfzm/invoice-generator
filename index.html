@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Generator</title>
+    
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Form Panel -->
+        <div class="form-panel">
+            <h2>Invoice Generator</h2>
+
+            <!-- Sender Details -->
+            <div class="form-section">
+                <h3>From (Your Details)</h3>
+                <div class="form-group">
+                    <label>Your Name</label>
+                    <input type="text" id="fromName" placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="fromEmail" placeholder="your-email@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="fromPhone" placeholder="+1 234 567 8900">
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="fromAddress" placeholder="Your full address"></textarea>
+                </div>
+            </div>
+
+            <!-- Recipient Details -->
+            <div class="form-section">
+                <h3>To (Client Details)</h3>
+                <div class="form-group">
+                    <label>Company/Client Name</label>
+                    <input type="text" id="toName" placeholder="ACME Corp">
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="toAddress" placeholder="Client's full address"></textarea>
+                </div>
+            </div>
+
+            <!-- Invoice Details -->
+            <div class="form-section">
+                <h3>Invoice Details</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Invoice Number</label>
+                        <input type="text" id="invoiceNumber" placeholder="#50902">
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="invoiceDate">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Line Items -->
+            <div class="form-section">
+                <h3>Line Items</h3>
+                <div class="line-items" id="lineItems">
+                    <!-- Line items will be added dynamically -->
+                </div>
+                <button class="add-item-btn" onclick="addLineItem()">+ Add Item</button>
+            </div>
+
+            <!-- Bank Details -->
+            <div class="form-section">
+                <h3>Bank Details</h3>
+                <div class="form-group">
+                    <label>Account Currency</label>
+                    <input type="text" id="currency" placeholder="Euro">
+                </div>
+                <div class="form-group">
+                    <label>Account Name</label>
+                    <input type="text" id="accountName" placeholder="Your Account Name">
+                </div>
+                <div class="form-group">
+                    <label>IBAN</label>
+                    <input type="text" id="iban" placeholder="XX00 0000 0000 0000 0000 00">
+                </div>
+                <div class="form-group">
+                    <label>Bank Name</label>
+                    <input type="text" id="bankName" placeholder="Your Bank Name">
+                </div>
+                <div class="form-group">
+                    <label>SWIFT Code</label>
+                    <input type="text" id="swiftCode" placeholder="XXXXXXXX">
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="actions">
+                <button class="btn btn-secondary" onclick="clearForm()">Clear</button>
+                <button class="btn btn-primary" onclick="saveInvoice()">Save Invoice</button>
+            </div>
+
+            <!-- Saved Invoices -->
+            <div class="saved-invoices">
+                <h3>Saved Invoices</h3>
+                <div class="saved-list" id="savedList">
+                    <!-- Saved invoices will appear here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview Panel -->
+        <div class="preview-panel">
+            <div class="preview-toolbar">
+                <h3>Invoice Preview</h3>
+                <div class="toolbar-actions">
+                    <button class="toolbar-btn" onclick="window.print()">🖨️ Print</button>
+                    <button class="toolbar-btn export-pdf" onclick="exportToPDF()">📄 Export PDF</button>
+                </div>
+            </div>
+
+            <div class="invoice-document" id="invoiceDocument">
+                <div class="invoice-header">
+                    <div class="invoice-from">
+                        <h4>From:</h4>
+                        <p id="previewFromName">Your Name,</p>
+                        <p id="previewFromEmail">Your-email@example.com,</p>
+                        <p id="previewFromPhone">+00 000 000 0000</p>
+                        <p id="previewFromAddress">Your Address</p>
+                    </div>
+                    <div class="invoice-title-section">
+                        <div class="invoice-title">INVOICE</div>
+                        <div class="invoice-meta">
+                            <p id="previewInvoiceNumber">INVOICE #00000</p>
+                            <p id="previewInvoiceDate">DATE: 00/00/0000</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="invoice-to">
+                    <h4>TO:</h4>
+                    <p id="previewToName">Client Name</p>
+                    <p id="previewToAddress">Client Address</p>
+                </div>
+
+                <table class="invoice-table">
+                    <thead>
+                        <tr>
+                            <th>DESCRIPTION</th>
+                            <th>HOURS</th>
+                            <th>RATE</th>
+                            <th>AMOUNT</th>
+                        </tr>
+                    </thead>
+                    <tbody id="previewTableBody">
+                        <tr>
+                            <td>Provided service</td>
+                            <td>XXX</td>
+                            <td>$XX.XX</td>
+                            <td>$X,XXX</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td></td>
+                            <td></td>
+                            <td>TOTAL</td>
+                            <td id="previewTotal">$X,XXX USD</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="bank-details">
+                    <p>Account Currency: <strong id="previewCurrency">Euro</strong></p>
+                    <p>Account Name: <strong id="previewAccountName">ACCOUNT NAME</strong></p>
+                    <p>IBAN: <strong id="previewIban">XX00 0000 0000 0000 0000 00</strong></p>
+                    <p>Bank Name: <strong id="previewBankName">Bank Name</strong></p>
+                    <p>Bank SWIF code: <strong id="previewSwiftCode">XXXXXXXX</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
